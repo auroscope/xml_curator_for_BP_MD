@@ -353,6 +353,24 @@ def part_bytes(doc, part):
     return name or f'part{part.index + 1}.{fmt}', raw, fmt
 
 
+ZIP_FILES_LIMIT = 100 * 1024 * 1024
+
+
+def zip_files(doc, part):
+    """{name: bytes} of every file in a ZIP part (part_bytes gives only the first), or {} when it is not a ZIP
+    or unpacks to more than ZIP_FILES_LIMIT. Used for CDA documents, whose ZIP also holds their stylesheet."""
+    if part.encoding != 'zip-b64':
+        return {}
+    raw = base64.b64decode(re.sub(rb'\s+', b'', doc.inner_raw(part.payload)))
+    if raw[:4] != b'PK\x03\x04':
+        return {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        infos = [i for i in z.infolist() if not i.is_dir()]
+        if sum(i.file_size for i in infos) > ZIP_FILES_LIMIT:
+            return {}
+        return {i.filename: z.read(i) for i in infos}
+
+
 # ---- edits -----------------------------------------------------------------------------------------------
 
 def node_identity(doc, node):

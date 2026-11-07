@@ -7,6 +7,8 @@ importing them into Best Practice:
 
 - **View** every attached document, delete what isn't needed, and edit document details (date, sender, recipient,
   category, subject) where needed.
+- **CDA documents** (e.g. hospital discharge summaries) are shown as their own bundled XSLT stylesheet lays them out,
+  applied in a separate process with no file or network access; without a usable stylesheet, as plain sections.
 - **Shrink** bloated PDF and RTF files by up to 90% without loss of readability, document by document or in bulk
   (with a final review before anything is changed).
 - **Convert TIFF, BMP and JPEG scans** (including multi-page TIFFs) into much smaller PDFs.

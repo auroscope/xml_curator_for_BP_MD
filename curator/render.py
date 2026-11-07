@@ -6,7 +6,8 @@ from flask import Response, current_app, render_template, request, send_file, ur
 from PIL import Image
 from striprtf.striprtf import rtf_to_text
 
-from .documents import part_bytes, sniff
+from . import cda
+from .documents import part_bytes, sniff, zip_files
 from .msgfile import MsgError, read_msg
 
 MIMETYPES = {
@@ -140,7 +141,22 @@ def render_part(doc, rec, part):
                                                             key=rec.key, part=part.index, index=i))
         except MsgError as e:
             return _unsupported(rec, name, data, fmt, str(e))
+    if fmt in ('cda', 'xml', '') and cda.is_cda(data):
+        return cda_view(rec, name, data, fmt, zip_files(doc, part))
     return _show_bytes(rec, name, data, fmt)
+
+
+def cda_view(rec, name, data, fmt, files):
+    """An HL7 CDA document laid out by its bundled stylesheet, or as plain sections without one."""
+    try:
+        kind, page = cda.render(data, files)
+    except ValueError as e:
+        return _unsupported(rec, name, data, fmt, f'The CDA document could not be read: {e}')
+    if kind == 'plain':
+        return _text_page(rec.subject or rec.category, page)
+    resp = Response(page, mimetype='text/html')
+    resp.headers['Content-Security-Policy'] = HTML_CSP
+    return resp
 
 
 def _show_bytes(rec, name, data, fmt):
