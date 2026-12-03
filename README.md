@@ -140,7 +140,9 @@ for review and 9 duplicate groups (2.4 MB) to check.
 demographics, allergies & reactions, past history, current and past medications, immunisations,
 measurements & observations, visits (RTF notes as text), atomised results (abnormal flags highlighted), text
 reports and outgoing letters. Selected rows are deleted from the working copy in one step and listed under
-their section with **Restore**.
+their section with **Restore**. To tick a run of rows, tick the first, then **Shift-click** the last (or move to it
+with Tab and press **Shift+Enter**): every row between them in that section takes the first row's state, so the
+same works for unticking. Enter alone ticks or unticks the focused row.
 
 | Section | Best Practice | MedicalDirector |
 |---|---|---|

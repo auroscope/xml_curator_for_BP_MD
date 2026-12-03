@@ -58,6 +58,39 @@
     }
     update();
   });
+  // Range selection: tick (or untick) one entry, then Shift-click or Shift+Enter another entry in the same section
+  // to give every entry between them the same state. Enter alone toggles the focused entry.
+  let anchor = null;
+  const isKey = el => el && el.matches && el.matches('input[name="keys"]');
+  function applyRange(box, state) {
+    if (!anchor || !anchor.isConnected || anchor === box) return false;
+    const sec = box.closest('.sec');
+    if (anchor.closest('.sec') !== sec) return false;
+    const own = Array.from(sec.querySelectorAll('input[name="keys"]'));
+    const a = own.indexOf(anchor), b = own.indexOf(box);
+    if (a < 0 || b < 0) return false;
+    own.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => { x.checked = state; });
+    update();
+    return true;
+  }
+  form.addEventListener('mousedown', e => {
+    if (e.shiftKey && isKey(e.target)) e.preventDefault();            // no text selection across the rows
+  });
+  form.addEventListener('click', e => {
+    if (!isKey(e.target)) return;
+    if (e.shiftKey && anchor) applyRange(e.target, anchor.checked);  // the range takes the first row's state
+    anchor = e.target;
+  });
+  form.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !isKey(e.target)) return;
+    e.preventDefault();                                              // never submit the form from a tick box
+    if (!(e.shiftKey && anchor && applyRange(e.target, anchor.checked))) {
+      e.target.checked = !e.target.checked;
+      update();
+    }
+    anchor = e.target;
+  });
+
   form.addEventListener('click', e => {
     const tick = e.target.closest('[data-tick-before]');
     if (!tick) return;
